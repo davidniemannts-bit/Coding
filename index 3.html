@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Programmieren verstehen – Interaktive Präsentation</title>
+<style>
+:root{--ink:#202a36;--muted:#667386;--paper:#fffdf8;--bg:#edf0f4;--accent:#5b6ee1;--accent2:#17a68b;--line:#e6e8ed;--code:#17212e}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+.app{min-height:100vh;display:grid;grid-template-columns:270px 1fr}
+.side{background:#f8f9fb;border-right:1px solid var(--line);padding:26px 18px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{display:flex;align-items:center;gap:12px;padding:4px 8px 24px}
+.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,var(--accent),#8d9af3);display:grid;place-items:center;color:white;font-weight:800;font-size:20px;box-shadow:0 6px 18px #5b6ee133}
+.brand strong{display:block;font-size:15px}
+.brand small{color:var(--muted)}
+.side-label{text-transform:uppercase;letter-spacing:.12em;font-size:10px;font-weight:800;color:#929aaa;padding:12px 10px 8px}
+.nav button{width:100%;border:0;background:transparent;text-align:left;padding:10px 12px;border-radius:10px;color:#596577;cursor:pointer;font:inherit;font-size:13px;display:flex;gap:10px;align-items:center;margin:2px 0}
+.nav button:hover{background:#eef0fa}
+.nav button.active{background:#e9ecff;color:#394bc1;font-weight:700}
+.num{font-size:11px;opacity:.65;font-variant-numeric:tabular-nums}
+.side-bottom{position:absolute;bottom:20px;left:25px;right:25px;color:#929aaa;font-size:11px}
+main{padding:34px clamp(18px,5vw,76px) 90px;max-width:1180px;width:100%;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;color:var(--muted);font-size:13px}
+.progress{height:5px;background:#dfe3eb;border-radius:8px;overflow:hidden;flex:1;max-width:220px;margin-left:18px}
+.progress span{display:block;height:100%;background:var(--accent);width:0;transition:width .25s}
+.slide{display:none;animation:in .28s ease}
+.slide.active{display:block}
+@keyframes in{from{opacity:.3;transform:translateY(8px)}to{opacity:1;transform:none}}
+.eyebrow{font-size:12px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:var(--accent);margin-bottom:12px}
+h1{font-size:clamp(36px,6vw,66px);line-height:1.04;letter-spacing:-.045em;margin:0 0 20px;max-width:850px}
+h2{font-size:clamp(28px,4vw,42px);line-height:1.12;letter-spacing:-.03em;margin:0 0 18px}
+h3{margin:0 0 8px;font-size:18px}
+p{color:#596577;max-width:780px}
+.lead{font-size:20px;line-height:1.55;max-width:760px}
+.cover{background:var(--paper);border:1px solid var(--line);border-radius:24px;padding:clamp(28px,6vw,70px);min-height:540px;display:flex;flex-direction:column;justify-content:center;box-shadow:0 16px 50px #26334b0b;position:relative;overflow:hidden}
+.cover:after{content:"</>";position:absolute;right:4%;bottom:-45px;font-size:clamp(150px,27vw,310px);font-weight:900;color:#5b6ee10c;letter-spacing:-.1em}
+.cover>*{position:relative;z-index:1}
+.pill{display:inline-flex;background:#eef0ff;color:#4858c9;padding:6px 12px;border-radius:99px;font-size:12px;font-weight:700;margin-bottom:24px;width:max-content}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:26px 0}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:17px;padding:22px;box-shadow:0 8px 26px #26334b08}
+.card p{margin:5px 0 0;font-size:14px}
+.icon{width:38px;height:38px;border-radius:12px;background:#eef0ff;color:var(--accent);display:grid;place-items:center;font-size:19px;margin-bottom:13px}
+.callout{background:#effaf7;border:1px solid #d5f0e8;border-radius:14px;padding:17px 19px;margin:22px 0;color:#285d52}
+.callout strong{color:#1e7663}
+.code{background:var(--code);color:#e8eef8;padding:22px;border-radius:16px;overflow:auto;font:14px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace;margin:18px 0;white-space:pre}
+.code .comment{color:#8da0b7}
+.code .tag{color:#8bd5ca}
+.code .attr{color:#c6a9ff}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.preview{background:white;border:1px solid var(--line);border-radius:14px;padding:20px;min-height:150px}
+.preview button{background:var(--accent);border:0;color:white;border-radius:8px;padding:9px 14px;cursor:pointer}
+.steps{counter-reset:step;display:grid;gap:12px;margin:22px 0}
+.step{display:flex;gap:15px;align-items:flex-start;background:var(--paper);border:1px solid var(--line);padding:17px;border-radius:14px}
+.step:before{counter-increment:step;content:counter(step);background:#eef0ff;color:var(--accent);font-weight:800;border-radius:10px;width:30px;height:30px;display:grid;place-items:center;flex:none}
+.quiz{background:var(--paper);border:1px solid var(--line);padding:22px;border-radius:16px;margin:22px 0}
+.quiz button{display:block;width:100%;text-align:left;background:#f5f6f9;border:1px solid var(--line);padding:12px 14px;border-radius:10px;margin:9px 0;cursor:pointer;color:var(--ink);font:inherit}
+.quiz button:hover{border-color:var(--accent)}
+.feedback{font-weight:700;margin-top:12px;min-height:25px}
+.controls{display:flex;justify-content:space-between;align-items:center;margin-top:34px;padding-top:20px;border-top:1px solid var(--line)}
+.controls button{border:1px solid var(--line);background:var(--paper);border-radius:11px;padding:11px 17px;font:inherit;font-weight:700;cursor:pointer;color:var(--ink)}
+.controls button.primary{background:var(--accent);border-color:var(--accent);color:white}
+.controls button:disabled{opacity:.35;cursor:not-allowed}
+kbd{background:#eef0f4;border:1px solid #dce0e7;border-radius:5px;padding:2px 6px;font-size:11px}
+@media(max-width:800px){
+.app{display:block}
+.side{position:relative;height:auto;padding:12px 14px;border-right:0;border-bottom:1px solid var(--line)}
+.brand{padding-bottom:10px}
+.nav{display:flex;overflow:auto;gap:4px}
+.side-label,.side-bottom{display:none}
+.nav button{white-space:nowrap;width:auto;padding:8px 10px}
+.nav button .num{display:none}
+main{padding:20px 16px 55px}
+.grid,.split{grid-template-columns:1fr}
+.cover{min-height:470px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="side">
+ <div class="brand">
+  <div class="logo">&lt;/&gt;</div>
+  <div><strong>Code verstehen</strong><small>Ein Einstieg ins Programmieren</small></div>
+ </div>
+ <div class="side-label">Inhalte</div>
+ <nav class="nav" id="nav">
+  <button class="active" data-go="0"><span class="num">01</span> Willkommen</button>
+  <button data-go="1"><span class="num">02</span> Was ist Programmieren?</button>
+  <button data-go="2"><span class="num">03</span> Wie funktioniert Code?</button>
+  <button data-go="3"><span class="num">04</span> HTML – das Grundgerüst</button>
+  <button data-go="4"><span class="num">05</span> CSS – das Design</button>
+  <button data-go="5"><span class="num">06</span> JavaScript – Interaktion</button>
+  <button data-go="6"><span class="num">07</span> Eine kleine Webseite</button>
+  <button data-go="7"><span class="num">08</span> Fehler finden</button>
+  <button data-go="8"><span class="num">09</span> Quiz & Abschluss</button>
+ </nav>
+ <div class="side-bottom">Mit den Pfeiltasten <kbd>←</kbd> <kbd>→</kbd> navigieren</div>
+</aside>
+
+<main>
+ <div class="top">
+  <span id="counter">Kapitel 1 von 9</span>
+  <div class="progress"><span id="bar"></span></div>
+ </div>
+
+<section class="slide active">
+ <div class="cover">
+  <span class="pill">INTERAKTIVE LERNPRÄSENTATION</span>
+  <div class="eyebrow">Dein Einstieg in die digitale Welt</div>
+  <h1>Programmieren<br><span style="color:var(--accent)">verstehen.</span></h1>
+  <p class="lead">Wie entstehen Webseiten, Apps und digitale Werkzeuge? Entdecke die Grundlagen von Code – Schritt für Schritt und mit verständlichen Beispielen.</p>
+  <p style="margin-top:30px;font-size:13px">HTML · CSS · JavaScript</p>
+ </div>
+</section>
+
+<section class="slide">
+ <div class="eyebrow">01 · Grundlagen</div>
+ <h2>Was bedeutet Programmieren?</h2>
+ <p class="lead">Programmieren heißt, einem Computer genaue Anweisungen zu geben, damit er eine Aufgabe ausführt.</p>
+ <div class="grid">
+  <div class="card"><div class="icon">🧭</div><h3>Anweisungen</h3><p>Ein Programm besteht aus einzelnen Schritten – ähnlich wie eine Anleitung oder ein Rezept.</p></div>
+  <div class="card"><div class="icon">⚙️</div><h3>Verarbeitung</h3><p>Der Computer verarbeitet die Anweisungen sehr schnell und führt sie aus.</p></div>
+  <div class="card"><div class="icon">📱</div><h3>Ergebnis</h3><p>Zum Beispiel erscheint eine Webseite, ein Spiel oder eine hilfreiche App-Funktion.</p></div>
+  <div class="card"><div class="icon">🧠</div><h3>Logisches Denken</h3><p>Man zerlegt große Aufgaben in kleinere, verständliche Probleme.</p></div>
+ </div>
+ <div class="callout"><strong>Merke:</strong> Programmieren ist nicht nur Tippen. Es geht vor allem darum, Probleme zu verstehen und Lösungen zu planen.</div>
+</section>
+
+<section class="slide">
+ <div class="eyebrow">02 · Vom Gedanken zum Programm</div>
+ <h2>Wie funktioniert Code?</h2>
+ <p>Ein typischer Ablauf beim Programmieren sieht so aus:</p>
+ <div class="steps">
+  <div class="step"><div><strong>Problem erkennen</strong><p>Was soll das Programm können? Zum Beispiel eine Begrüßung anzeigen.</p></div></div>
+  <div class="step"><div><strong>Lösung planen</strong><p>Welche Schritte sind nötig? Welche Eingaben und Ausgaben gibt es?</p></div></div>
+  <div class="step"><div><strong>Code schreiben</strong><p>Die Lösung wird in einer Programmiersprache formuliert.</p></div></div>
+  <div class="step"><div><strong>Testen und verbessern</strong><p>Funktioniert alles? Fehler werden gesucht und behoben.</p></div></div>
+ </div>
+ <div class="callout"><strong>Beispiel:</strong> Eingabe: Dein Name. Verarbeitung: Das Programm setzt eine Begrüßung zusammen. Ausgabe: „Hallo, Alex!“</div>
+</section>
+
+<section class="slide">
+ <div class="eyebrow">03 · Webseiten-Grundlage</div>
+ <h2>HTML – das Grundgerüst</h2>
+ <p>HTML steht für <strong>HyperText Markup Language</strong>. Es beschreibt die Struktur und Inhalte einer Webseite: Überschriften, Absätze, Bilder und Links.</p>
+ <div class="split">
+  <div>
+   <div class="code"><span class="comment">&lt;!-- Eine einfache HTML-Seite --&gt;</span>
+<span class="tag">&lt;h1&gt;</span>Hallo Welt!<span class="tag">&lt;/h1&gt;</span>
+<span class="tag">&lt;p&gt;</span>Das ist meine erste Seite.<span class="tag">&lt;/p&gt;</span>
+<span class="tag">&lt;a</span> <span class="attr">href</span>=<span style="color:#a7dca8">"https://example.com"</span><span class="tag">&gt;</span>
+  Ein Link
+<span class="tag">&lt;/a&gt;</span></div>
+  </div>
+  <div class="preview">
+   <div style="font-size:25px;font-weight:800;color:#202a36">Hallo Welt!</div>
+   <p style="color:#596577">Das ist meine erste Seite.</p>
+   <a href="#" onclick="return false" style="color:#5365d8">Ein Link</a>
+   <p style="font-size:12px;color:#9aa2af;margin-top:24px">So könnte der Browser den Inhalt anzeigen.</p>
+  </div>
+ </div>
+ <p><strong>HTML-Tags</strong> stehen meist in spitzen Klammern. Viele haben einen Start- und einen End-Tag, zum Beispiel <code>&lt;p&gt;</code> und <code>&lt;/p&gt;</code>.</p>
+</section>
+
+<section class="slide">
+ <div class="eyebrow">04 · Aussehen gestalten</div>
+ <h2>CSS – das Design</h2>
+ <p>CSS bedeutet <strong>Cascading Style Sheets</strong>. Damit bestimmst du, wie eine Webseite aussieht: Farben, Schriftgrößen, Abstände und Anordnung.</p>
+ <div class="split">
+  <div class="code">h1 {
+  color: #5365d8;
+  font-size: 36px;
+}
+
+p {
+  line-height: 1.6;
+  color: #596577;
+}</div>
+  <div class="preview">
+   <h2 style="font-size:29px;color:#5365d8;margin:0 0 8px">Gestaltete Überschrift</h2>
+   <p style="line-height:1.6;margin:0">Mit CSS bekommt die Seite Farben, passende Abstände und eine gut lesbare Schrift.</p>
+  </div>
+ </div>
+ <div class="callout"><strong>Vergleich:</strong> HTML ist der Aufbau eines Hauses. CSS ist die Gestaltung – etwa Wandfarbe, Möbel und Dekoration.</div>
+</section>
+
+<section class="slide">
+ <div class="eyebrow">05 · Die Seite reagiert</div>
+ <h2>JavaScript – Interaktion</h2>
+ <p>JavaScript macht Webseiten dynamisch. Es kann auf Klicks reagieren, Inhalte verändern oder Berechnungen durchführen.</p>
+ <div class="code">function begruessen() {
+  alert("Hallo! Schön, dass du da bist.");
+}</div>
+ <div class="preview">
+  <strong>Probiere es aus:</strong>
+  <p>Drücke auf den Knopf. Dein Browser zeigt eine kleine Meldung.</p>
+  <button onclick="alert('Hallo! Schön, dass du da bist.')">Begrüßung anzeigen</button>
+ </div>
+ <p style="font-size:14px">Der Code verbindet eine Funktion mit einer Aktion. Wird der Knopf gedrückt, wird die Funktion ausgeführt.</p>
+</section>
+
+<section class="slide">
+ <div class="eyebrow">06 · Alles zusammen</div>
+ <h2>Eine kleine Webseite entsteht</h2>
+ <p>HTML, CSS und JavaScript übernehmen unterschiedliche Aufgaben und ergänzen sich.</p>
+ <div class="grid">
+  <div class="card"><div class="icon">🏗️</div><h3>HTML</h3><p>Welche Elemente gibt es?</p></div>
+  <div class="card"><div class="icon">🎨</div><h3>CSS</h3><p>Wie sehen die Elemente aus?</p></div>
+  <div class="card"><div class="icon">⚡</div><h3>JavaScript</h3><p>Was passiert, wenn man etwas tut?</p></div>
+  <div class="card"><div class="icon">🌐</div><h3>Browser</h3><p>Er liest die Dateien und zeigt die Webseite an.</p></div>
+ </div>
+ <div class="code"><span class="comment">&lt;!-- Mini-Beispiel: HTML + CSS + JavaScript --&gt;</span>
+<span class="tag">&lt;h1</span> <span class="attr">style</span>=<span style="color:#a7dca8">"color: royalblue"</span><span class="tag">&gt;</span>Mein Projekt<span class="tag">&lt;/h1&gt;</span>
+<span class="tag">&lt;button</span> <span class="attr">onclick</span>=<span style="color:#a7dca8">"alert('Hallo!')"</span><span class="tag">&gt;</span>Klick mich<span class="tag">&lt;/button&gt;</span></div>
+</section>
+
+<section class="slide">
+ <div class="eyebrow">07 · Debugging</div>
+ <h2>Fehler gehören dazu</h2>
+ <p>Auch erfahrene Entwicklerinnen und Entwickler machen Fehler. Wichtig ist, systematisch nach der Ursache zu suchen.</p>
+ <div class="grid">
+  <div class="card"><h3>🔎 Genau lesen</h3><p>Fehlermeldungen geben oft Hinweise auf die betroffene Stelle.</p></div>
+  <div class="card"><h3>🧩 Eingrenzen</h3><p>Prüfe kleine Teile einzeln, statt alles gleichzeitig zu verändern.</p></div>
+  <div class="card"><h3>🧪 Testen</h3><p>Ändere eine Sache und prüfe, ob das Ergebnis besser wird.</p></div>
+  <div class="card"><h3>📝 Dokumentieren</h3><p>Notiere, was du geändert hast und was funktioniert.</p></div>
+ </div>
+ <div class="callout"><strong>Debugging</strong> nennt man das systematische Finden und Beheben von Fehlern in einem Programm.</div>
+</section>
+
+<section class="slide">
+ <div class="eyebrow">08 · Wissen testen</div>
+ <h2>Was hast du gelernt?</h2>
+ <div class="quiz">
+  <h3>Frage 1: Welche Sprache beschreibt die Struktur einer Webseite?</h3>
+  <button onclick="answer(this,false)">A · CSS</button>
+  <button onclick="answer(this,true)">B · HTML</button>
+  <button onclick="answer(this,false)">C · JavaScript</button>
+  <div class="feedback" aria-live="polite"></div>
+ </div>
+ <div class="quiz">
+  <h3>Frage 2: Wofür wird CSS hauptsächlich verwendet?</h3>
+  <button onclick="answer(this,true)">A · Für das Aussehen und Layout</button>
+  <button onclick="answer(this,false)">B · Zum Speichern von Fotos</button>
+  <button onclick="answer(this,false)">C · Zum Starten des Computers</button>
+  <div class="feedback" aria-live="polite"></div>
+ </div>
+ <div class="quiz">
+  <h3>Frage 3: Was kann JavaScript auf einer Webseite ermöglichen?</h3>
+  <button onclick="answer(this,false)">A · Nur Überschriften anzeigen</button>
+  <button onclick="answer(this,false)">B · Den Bildschirm reinigen</button>
+  <button onclick="answer(this,true)">C · Auf Klicks reagieren und Inhalte ändern</button>
+  <div class="feedback" aria-live="polite"></div>
+ </div>
+ <div class="callout"><strong>Geschafft!</strong> Du kennst jetzt die drei wichtigen Bausteine vieler Webseiten: HTML, CSS und JavaScript. Der nächste Schritt ist, selbst etwas Kleines zu bauen.</div>
+ <p style="font-size:13px">Tipp: Speichere diese Datei als <code>programmieren-lernen.html</code> und öffne sie in deinem Browser.</p>
+</section>
+
+<div class="controls">
+ <button id="prev" onclick="move(-1)" disabled>← Zurück</button>
+ <span style="font-size:12px;color:var(--muted)">Pfeiltasten ← →</span>
+ <button class="primary" id="next" onclick="move(1)">Weiter →</button>
+</div>
+</main>
+</div>
+
+<script>
+let current=0;
+const slides=[...document.querySelectorAll('.slide')];
+const nav=[...document.querySelectorAll('.nav button')];
+
+function show(n){
+ current=Math.max(0,Math.min(slides.length-1,n));
+ slides.forEach((s,i)=>s.classList.toggle('active',i===current));
+ nav.forEach((b,i)=>b.classList.toggle('active',i===current));
+ document.getElementById('counter').textContent=`Kapitel ${current+1} von ${slides.length}`;
+ document.getElementById('bar').style.width=((current+1)/slides.length*100)+'%';
+ document.getElementById('prev').disabled=current===0;
+ document.getElementById('next').disabled=current===slides.length-1;
+ document.getElementById('next').textContent=current===slides.length-1?'Ende':'Weiter →';
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function move(d){
+ show(current+d);
+}
+
+nav.forEach(b=>b.addEventListener('click',()=>show(Number(b.dataset.go))));
+
+document.addEventListener('keydown',e=>{
+ if(e.key==='ArrowRight')move(1);
+ if(e.key==='ArrowLeft')move(-1);
+});
+
+function answer(btn,correct){
+ const q=btn.closest('.quiz');
+ q.querySelectorAll('button').forEach(b=>b.style.borderColor='');
+ btn.style.borderColor=correct?'#17a68b':'#d97757';
+ const f=q.querySelector('.feedback');
+ f.textContent=correct?'✓ Richtig! Gut gemacht.':'Noch nicht ganz – versuche es erneut.';
+ f.style.color=correct?'#16836f':'#bd6548';
+}
+
+show(0);
+</script>
+</body>
+</html>
